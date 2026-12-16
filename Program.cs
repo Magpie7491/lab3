@@ -88,3 +88,41 @@ public class Text
         }
     }
 
+    public void SortByLength()
+    {
+        foreach (var sentence in Sentences.OrderBy(s => s.ToString().Length))
+        {
+            Console.WriteLine(sentence);
+        }
+    }
+
+    public void FindWords(int length)
+    {
+        List<string> words = new List<string>();
+
+        foreach (var sentence in Sentences)
+        {
+            if (sentence.Tokens.Count > 0 &&
+                sentence.Tokens[sentence.Tokens.Count - 1] is Punctuation p &&
+                p.Value == "?")
+            {
+                foreach (var token in sentence.Tokens)
+                {
+                    if (token is Word word && word.Value.Length == length)
+                    {
+                        if (!words.Contains(word.Value))
+                            words.Add(word.Value);
+                    }
+                }
+            }
+        }
+
+        Console.WriteLine("Найденные слова:");
+
+        foreach (string word in words)
+        {
+            Console.WriteLine(word);
+        }
+    }
+
+   
