@@ -125,4 +125,109 @@ public class Text
         }
     }
 
-   
+    public void RemoveConsonantWords(int length)
+    {
+        string vowels = "аеёиоуыэюяaeiou";
+
+        foreach (var sentence in Sentences)
+        {
+            sentence.Tokens.RemoveAll(token =>
+                token is Word word &&
+                word.Value.Length > 0 &&
+                word.Value.Length == length &&
+                char.IsLetter(word.Value[0]) &&
+                !vowels.Contains(char.ToLower(word.Value[0])));
+        }
+    }
+
+    public void ReplaceWords(int sentenceNumber, int length, string replacement)
+    {
+        if (sentenceNumber < 1 || sentenceNumber > Sentences.Count)
+        {
+            Console.WriteLine("Такого предложения нет!");
+            return;
+        }
+
+        Sentence sentence = Sentences[sentenceNumber - 1];
+
+        foreach (var token in sentence.Tokens)
+        {
+            if (token is Word word && word.Value.Length == length)
+            {
+                word.Value = replacement;
+            }
+        }
+    }
+
+    public void RemoveStopWords(List<string> stopWords)
+    {
+        foreach (var sentence in Sentences)
+        {
+            sentence.Tokens.RemoveAll(token =>
+                token is Word word &&
+                stopWords.Contains(word.Value.ToLower()));
+        }
+    }
+
+    public void ExportToXml(string path)
+    {
+        XmlSerializer serializer = new XmlSerializer(typeof(Text));
+
+        using (FileStream file = new FileStream(path, FileMode.Create))
+        {
+            serializer.Serialize(file, this);
+        }
+
+        Console.WriteLine("XML-файл успешно создан!");
+    }
+}
+
+public class TextParser
+{
+    public Text Parse(string text)
+    {
+        Text result = new Text();
+        Sentence sentence = new Sentence();
+        string word = "";
+
+        foreach (char c in text)
+        {
+            if (char.IsLetterOrDigit(c) || c == '\'')
+            {
+                word += c;
+            }
+            else
+            {
+                if (word.Length > 0)
+                {
+                    sentence.Tokens.Add(new Word(word));
+                    word = "";
+                }
+
+                if (char.IsPunctuation(c))
+                {
+                    sentence.Tokens.Add(new Punctuation(c.ToString()));
+
+                    if (c == '.' || c == '!' || c == '?')
+                    {
+                        result.Sentences.Add(sentence);
+                        sentence = new Sentence();
+                    }
+                }
+            }
+        }
+
+        if (word.Length > 0)
+        {
+            sentence.Tokens.Add(new Word(word));
+        }
+
+        if (sentence.Tokens.Count > 0)
+        {
+            result.Sentences.Add(sentence);
+        }
+
+        return result;
+    }
+}
+
