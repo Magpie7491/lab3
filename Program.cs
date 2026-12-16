@@ -231,3 +231,122 @@ public class TextParser
     }
 }
 
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Введите текст:");
+
+        string input = Console.ReadLine() ?? "";
+
+        TextParser parser = new TextParser();
+        Text text = parser.Parse(input);
+
+        while (true)
+        {
+            Console.WriteLine("\n===== МЕНЮ =====");
+            Console.WriteLine("1. Сортировка по количеству слов");
+            Console.WriteLine("2. Сортировка по длине предложения");
+            Console.WriteLine("3. Поиск слов в вопросительных предложениях");
+            Console.WriteLine("4. Удаление слов, начинающихся с согласной");
+            Console.WriteLine("5. Замена слов в предложении");
+            Console.WriteLine("6. Удаление стоп-слов");
+            Console.WriteLine("7. Экспорт в XML");
+            Console.WriteLine("8. Показать текущий текст");
+            Console.WriteLine("0. Выход");
+
+            Console.Write("Выберите действие: ");
+
+            string choice = Console.ReadLine() ?? "";
+
+            switch (choice)
+            {
+                case "1":
+                    text.SortByWordCount();
+                    break;
+
+                case "2":
+                    text.SortByLength();
+                    break;
+
+                case "3":
+                    Console.Write("Введите длину слова: ");
+
+                    if (int.TryParse(Console.ReadLine(), out int searchLength))
+                    {
+                        text.FindWords(searchLength);
+                    }
+                    break;
+
+                case "4":
+                    Console.Write("Введите длину слова: ");
+
+                    if (int.TryParse(Console.ReadLine(), out int removeLength))
+                    {
+                        text.RemoveConsonantWords(removeLength);
+                    }
+                    break;
+
+                case "5":
+                    Console.Write("Номер предложения: ");
+                    int.TryParse(Console.ReadLine(), out int number);
+
+                    Console.Write("Длина слова: ");
+                    int.TryParse(Console.ReadLine(), out int replaceLength);
+
+                    Console.Write("Строка для замены: ");
+                    string replacement = Console.ReadLine() ?? "";
+
+                    text.ReplaceWords(number, replaceLength, replacement);
+                    break;
+
+                case "6":
+                    string path = "stopwords_ru.txt";
+
+                    if (File.Exists(path))
+                    {
+                        string[] lines = File.ReadAllLines(path);
+
+                        List<string> stopWords = new List<string>();
+
+                        foreach (string line in lines)
+                        {
+                            string word = line.Trim().ToLower();
+
+                            if (word != "")
+                            {
+                                stopWords.Add(word);
+                            }
+                        }
+
+                        text.RemoveStopWords(stopWords);
+
+                        Console.WriteLine("Русские стоп-слова удалены!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Файл stopwords_ru.txt не найден!");
+                    }
+                    break;
+
+                case "7":
+                    text.ExportToXml("text.xml");
+                    break;
+
+                case "8":
+                    foreach (var sentence in text.Sentences)
+                    {
+                        Console.WriteLine(sentence);
+                    }
+                    break;
+
+                case "0":
+                    return;
+
+                default:
+                    Console.WriteLine("Неверный пункт меню!");
+                    break;
+            }
+        }
+    }
+}
